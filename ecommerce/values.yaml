@@ -1,3 +1,5 @@
+namespace: ecommerce
+
 # FastAPI configuration
 api:
   name: ecommerce-api
@@ -5,8 +7,8 @@ api:
   replicaCount: 1
 
   image:
-    repository: ecommerce-api
-    tag: v2
+    repository: 554595011248.dkr.ecr.us-east-1.amazonaws.com/ecommerce-api
+    tag: v3
     pullPolicy: IfNotPresent
 
   containerPort: 8000
@@ -16,12 +18,32 @@ api:
     type: ClusterIP
     port: 8000
 
+  env:
+    databaseUrlSecretName: ecommerce-db-secret
+    databaseUrlKey: DATABASE_URL
+    jwtSecretName: ecommerce-db-secret
+    jwtSecretKey: JWT_SECRET_KEY
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
   ingress:
     enabled: true
     name: ecommerce-api-ingress
-    className: traefik
+    className: alb
     path: /
     pathType: Prefix
+    annotations:
+      alb.ingress.kubernetes.io/scheme: internet-facing
+      alb.ingress.kubernetes.io/target-type: ip
+      alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80}]'
+      alb.ingress.kubernetes.io/healthcheck-path: /
+      alb.ingress.kubernetes.io/healthcheck-port: "8000"
 
 # PostgreSQL configuration
 postgres:
@@ -42,14 +64,10 @@ postgres:
     port: 5432
 
   auth:
-    username: postgres
-    database: ecommerce
-    existingSecret: ecommerce-db-secret
-    passwordKey: POSTGRES_PASSWORD
-    databaseUrlKey: DATABASE_URL
+    existingSecret: postgres-secret
 
   persistence:
     enabled: true
-    existingClaim: postgres-pvc-recovered
+    existingClaim: postgres-pvc
     mountPath: /var/lib/postgresql/data
-    
+    dataSubPath: pgdata

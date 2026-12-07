@@ -3,6 +3,7 @@ kind: Service
 
 metadata:
   name: {{ .Values.api.service.name }}
+  namespace: {{ .Values.namespace }}
 
 spec:
   type: {{ .Values.api.service.type }}

@@ -1,8 +1,14 @@
+{{- if .Values.api.ingress.enabled }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 
 metadata:
   name: {{ .Values.api.ingress.name }}
+  namespace: {{ .Values.namespace }}
+  {{- with .Values.api.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
 
 spec:
   ingressClassName: {{ .Values.api.ingress.className }}
@@ -18,3 +24,4 @@ spec:
                 name: {{ .Values.api.service.name }}
                 port:
                   number: {{ .Values.api.service.port }}
+{{- end }}

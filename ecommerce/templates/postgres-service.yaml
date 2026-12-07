@@ -3,6 +3,7 @@ kind: Service
 
 metadata:
   name: {{ .Values.postgres.service.name }}
+  namespace: {{ .Values.namespace }}
 
 spec:
   type: {{ .Values.postgres.service.type }}

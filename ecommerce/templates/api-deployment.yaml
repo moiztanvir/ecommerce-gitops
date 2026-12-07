@@ -3,6 +3,7 @@ kind: Deployment
 
 metadata:
   name: {{ .Values.api.name }}
+  namespace: {{ .Values.namespace }}
 
 spec:
   replicas: {{ .Values.api.replicaCount }}
@@ -31,5 +32,28 @@ spec:
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.postgres.auth.existingSecret }}
-                  key: DATABASE_URL
+                  name: {{ .Values.api.env.databaseUrlSecretName }}
+                  key: {{ .Values.api.env.databaseUrlKey }}
+
+            - name: JWT_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.api.env.jwtSecretName }}
+                  key: {{ .Values.api.env.jwtSecretKey }}
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: {{ .Values.api.containerPort }}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /
+              port: {{ .Values.api.containerPort }}
+            initialDelaySeconds: 30
+            periodSeconds: 20
+
+          resources:
+            {{- toYaml .Values.api.resources | nindent 12 }}
